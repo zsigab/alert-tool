@@ -6,3 +6,4 @@
     - Only the orchestrator commits, with the commit-message skill. Your pre-commit hook adds one more test gate.
     - Use one goal for each milestone, not one goal for M1–M7. Each milestone then ends at a checkpoint where you can look at the result. M5 (security) and M6 (the UI) need your review most. M0 is already done.
     - Example: /goal M2 is committed, mvn verify passed, the tester reported PASS and the reviewer reported APPROVED on the final diff, or stop after 3 dev/test/review rounds and report the blockers.
+- Milestone 1 implemented. Stack is running with docker-compose. H2 DB with a local setup would be cool if we need a quick debugging option. Not putting this into scope yet.

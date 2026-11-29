@@ -9,9 +9,13 @@ on:
 permissions:
   contents: read
 
+# One run at a time for each ref. On main and v* tags, a running build is not
+# cancelled, so each pushed commit gets its <sha> image and `latest` stays in order.
+# Limit: GitHub keeps only one waiting run for each group. A third quick push
+# to main replaces the waiting run.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v') }}
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/alert-tool
