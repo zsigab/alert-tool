@@ -165,7 +165,7 @@ class SubscriptionServiceTest {
 
     @Test
     void customRssMakesASourceOwnedByTheUser() {
-        when(sources.findByUrl("http://example.com/feed.xml")).thenReturn(Optional.empty());
+        when(sources.findByUrlForUpdate("http://example.com/feed.xml")).thenReturn(Optional.empty());
         when(sources.saveAndFlush(any(Source.class))).thenAnswer(i -> {
             Source s = i.getArgument(0);
             ReflectionTestUtils.setField(s, "id", 21L);
@@ -188,7 +188,7 @@ class SubscriptionServiceTest {
     void customRssSharesTheSourceOfTheSameUrl() {
         Source existing = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "http://example.com/feed.xml", 300, 99);
         ReflectionTestUtils.setField(existing, "id", 22L);
-        when(sources.findByUrl("http://example.com/feed.xml")).thenReturn(Optional.of(existing));
+        when(sources.findByUrlForUpdate("http://example.com/feed.xml")).thenReturn(Optional.of(existing));
 
         service.create(USER, request("CUSTOM_RSS", "http://example.com/feed.xml", List.of(), null, null, List.of(),
             null, null, null, List.of(3L)));
@@ -201,7 +201,7 @@ class SubscriptionServiceTest {
     void customRssReadsTheSourceAfterARaceOnTheUniqueUrl() {
         Source winner = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "http://example.com/feed.xml", 300, 99);
         ReflectionTestUtils.setField(winner, "id", 23L);
-        when(sources.findByUrl("http://example.com/feed.xml")).thenReturn(Optional.empty(), Optional.of(winner));
+        when(sources.findByUrlForUpdate("http://example.com/feed.xml")).thenReturn(Optional.empty(), Optional.of(winner));
         when(sources.saveAndFlush(any(Source.class))).thenThrow(new DataIntegrityViolationException("x"));
 
         service.create(USER, request("CUSTOM_RSS", "http://example.com/feed.xml", List.of(), null, null, List.of(),
@@ -213,7 +213,7 @@ class SubscriptionServiceTest {
     @Test
     void customRssRejectsTheUrlOfAShippedSource() {
         Source shipped = new Source("NEWS", SourceKind.RSS, "BBC", "http://example.com/bbc.xml", 300);
-        when(sources.findByUrl("http://example.com/bbc.xml")).thenReturn(Optional.of(shipped));
+        when(sources.findByUrlForUpdate("http://example.com/bbc.xml")).thenReturn(Optional.of(shipped));
 
         assertThatThrownBy(() -> service.create(USER, request("CUSTOM_RSS", "http://example.com/bbc.xml",
             List.of(), null, null, List.of(), null, null, null, List.of(3L)))).isInstanceOf(ConflictException.class);
@@ -275,7 +275,7 @@ class SubscriptionServiceTest {
         Subscription mine = customSubscription(21L);
         Source source = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "http://example.com/f", 300, USER);
         when(subscriptions.existsBySourceId(21L)).thenReturn(false);
-        when(sources.findById(21L)).thenReturn(Optional.of(source));
+        when(sources.findByIdForUpdate(21L)).thenReturn(Optional.of(source));
 
         service.delete(USER, 5L);
 
@@ -294,11 +294,39 @@ class SubscriptionServiceTest {
     }
 
     @Test
+    void deleteGivesTheSourceToTheSmallestRemainingSubscriber() {
+        customSubscription(21L);
+        Source source = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "http://example.com/f", 300, USER);
+        when(sources.findByIdForUpdate(21L)).thenReturn(Optional.of(source));
+        when(subscriptions.existsBySourceId(21L)).thenReturn(true);
+        when(subscriptions.existsBySourceIdAndUserId(21L, USER)).thenReturn(false);
+        when(subscriptions.findMinUserIdBySourceId(21L)).thenReturn(77L);
+
+        service.delete(USER, 5L);
+
+        verify(sources).setOwner(21L, 77L);
+        verify(sources, never()).delete(any(Source.class));
+    }
+
+    @Test
+    void deleteKeepsTheOwnerIfTheOwnerHasAnotherSubscriptionOnTheSource() {
+        customSubscription(21L);
+        Source source = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "http://example.com/f", 300, USER);
+        when(sources.findByIdForUpdate(21L)).thenReturn(Optional.of(source));
+        when(subscriptions.existsBySourceId(21L)).thenReturn(true);
+        when(subscriptions.existsBySourceIdAndUserId(21L, USER)).thenReturn(true);
+
+        service.delete(USER, 5L);
+
+        verify(sources, never()).setOwner(anyLong(), anyLong());
+    }
+
+    @Test
     void deleteNeverRemovesAShippedSource() {
         customSubscription(21L);
         Source shipped = new Source("NEWS", SourceKind.RSS, "BBC", "http://example.com/bbc.xml", 300);
         when(subscriptions.existsBySourceId(21L)).thenReturn(false);
-        when(sources.findById(21L)).thenReturn(Optional.of(shipped));
+        when(sources.findByIdForUpdate(21L)).thenReturn(Optional.of(shipped));
 
         service.delete(USER, 5L);
 
@@ -307,7 +335,7 @@ class SubscriptionServiceTest {
 
     @Test
     void limitsTheNumberOfSourcesOfAUser() {
-        when(sources.findByUrl("http://example.com/new.xml")).thenReturn(Optional.empty());
+        when(sources.findByUrlForUpdate("http://example.com/new.xml")).thenReturn(Optional.empty());
         when(sources.countByOwnerId(USER)).thenReturn(2L);
 
         assertThatThrownBy(() -> service.create(USER, request("CUSTOM_RSS", "http://example.com/new.xml",
@@ -320,7 +348,7 @@ class SubscriptionServiceTest {
     void sameUrlInOtherLetterCaseGivesTheSameSource() {
         Source existing = new Source("CUSTOM_RSS", SourceKind.RSS, "n", "https://example.com/feed", 300, 99);
         ReflectionTestUtils.setField(existing, "id", 22L);
-        when(sources.findByUrl("https://example.com/feed")).thenReturn(Optional.of(existing));
+        when(sources.findByUrlForUpdate("https://example.com/feed")).thenReturn(Optional.of(existing));
 
         service.create(USER, request("CUSTOM_RSS", "HTTPS://Example.COM:443/feed", List.of(), null, null, List.of(),
             null, null, null, List.of(3L)));

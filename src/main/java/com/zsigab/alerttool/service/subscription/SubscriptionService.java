@@ -157,15 +157,26 @@ public class SubscriptionService {
         return view(subscriptions.save(s));
     }
 
-    /** Deletes the subscription. A source of a user without other subscriptions is deleted too. */
+    /**
+     * Deletes the subscription. A custom source without other subscriptions is deleted too. If other
+     * users still use the source and the deleting user was the owner without other subscription on it,
+     * the source goes to the remaining subscriber with the smallest user ID (the rule of migration V6).
+     * The transaction locks the source row first, so a parallel create of the same feed waits.
+     */
     public void delete(long userId, long id) {
         Subscription s = own(userId, id);
         tx.executeWithoutResult(status -> {
+            Long sourceId = s.getSourceId();
+            Source source = sourceId == null ? null : sources.findByIdForUpdate(sourceId).orElse(null);
             subscriptions.delete(s);
             subscriptions.flush();
-            Long sourceId = s.getSourceId();
-            if (sourceId != null && !subscriptions.existsBySourceId(sourceId)) {
-                sources.findById(sourceId).filter(src -> src.getOwnerId() != null).ifPresent(sources::delete);
+            if (source == null || source.getOwnerId() == null) {
+                return;
+            }
+            if (!subscriptions.existsBySourceId(sourceId)) {
+                sources.delete(source);
+            } else if (source.getOwnerId() == userId && !subscriptions.existsBySourceIdAndUserId(sourceId, userId)) {
+                sources.setOwner(sourceId, subscriptions.findMinUserIdBySourceId(sourceId));
             }
         });
     }
@@ -204,7 +215,8 @@ public class SubscriptionService {
     }
 
     private Source findOrCreateSource(long userId, String alertType, String url) {
-        Source existing = sources.findByUrl(url).orElse(null);
+        // The lock stops a parallel delete of the last subscription from removing the source.
+        Source existing = sources.findByUrlForUpdate(url).orElse(null);
         if (existing == null) {
             if (sources.countByOwnerId(userId) >= maxSources) {
                 throw new ConflictException("The limit of " + maxSources + " custom feeds is reached.");

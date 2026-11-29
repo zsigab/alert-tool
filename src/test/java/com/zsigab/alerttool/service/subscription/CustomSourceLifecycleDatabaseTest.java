@@ -42,6 +42,8 @@ class CustomSourceLifecycleDatabaseTest {
     private SourceRepository sources;
     @Autowired
     private ChannelRepository channels;
+    @Autowired
+    private org.springframework.transaction.PlatformTransactionManager txManager;
 
     private long channelId;
 
@@ -134,5 +136,88 @@ class CustomSourceLifecycleDatabaseTest {
         assertThat(sources.findByUrl(URL)).isEmpty();
         Source shared = sources.findByUrl("http://93.184.216.34/shared").orElseThrow();
         assertThat(shared.getOwnerId()).isEqualTo(1002L);
+    }
+
+    @Test
+    void ownerLeavingASharedSourceGivesItToTheOtherSubscriber() {
+        long channelB = insertChannel(1002);
+        List<SubscriptionView> mine = new java.util.ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            String url = "http://93.184.216.34/own" + i;
+            mine.add(create(1001, channelId, url));
+            create(1002, channelB, url);
+        }
+
+        for (SubscriptionView v : mine) {
+            service.delete(1001, v.id());
+        }
+
+        assertThat(sources.countByOwnerId(1001L)).isZero();
+        assertThat(sources.findByUrl("http://93.184.216.34/own0").orElseThrow().getOwnerId()).isEqualTo(1002L);
+        // User A can make new feeds again.
+        create(1001, channelId, "http://93.184.216.34/new");
+    }
+
+    @Test
+    void ownerKeepsTheSourceWhileHavingAnotherSubscriptionOnIt() {
+        long channelB = insertChannel(1002);
+        SubscriptionView first = create(1001, channelId, URL);
+        create(1001, channelId, URL);
+        create(1002, channelB, URL);
+
+        service.delete(1001, first.id());
+
+        assertThat(sources.findByUrl(URL).orElseThrow().getOwnerId()).isEqualTo(1001L);
+    }
+
+    @Test
+    void lockingQueriesRunInATransaction() {
+        create(1001, channelId, URL);
+        var template = new org.springframework.transaction.support.TransactionTemplate(txManager);
+        Source source = template.execute(st -> sources.findByUrlForUpdate(URL).orElseThrow());
+        boolean none = template.execute(st -> sources.findByUrlForUpdate("http://93.184.216.34/none").isEmpty());
+
+        assertThat(source.getUrl()).isEqualTo(URL);
+        assertThat(none).isTrue();
+    }
+
+    @Test
+    void deleteWaitsForTheLockOfAParallelCreate() throws Exception {
+        long channelB = insertChannel(1002);
+        SubscriptionView a = create(1001, channelId, URL);
+        var template = new org.springframework.transaction.support.TransactionTemplate(txManager);
+        java.util.concurrent.CountDownLatch locked = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release = new java.util.concurrent.CountDownLatch(1);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            // Transaction 1 holds the source lock and adds a subscription of user B, as a create does.
+            var holder = pool.submit(() -> template.executeWithoutResult(st -> {
+                sources.findByUrlForUpdate(URL).orElseThrow();
+                jdbc.update("INSERT INTO subscription (user_id, name, alert_type, source_id, location_mode, "
+                    + "enabled, created_at) SELECT 1002, 'b', 'CUSTOM_RSS', id, 'NONE', true, now() "
+                    + "FROM source WHERE url = ?", URL);
+                locked.countDown();
+                try {
+                    release.await();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+            locked.await();
+            var deleter = pool.submit(() -> service.delete(1001, a.id()));
+            Thread.sleep(500);
+            assertThat(deleter.isDone()).as("delete waits for the lock").isFalse();
+            release.countDown();
+            holder.get(10, java.util.concurrent.TimeUnit.SECONDS);
+            deleter.get(10, java.util.concurrent.TimeUnit.SECONDS);
+        } finally {
+            release.countDown();
+            pool.shutdownNow();
+        }
+
+        // The subscription of user B and the source stay. B owns the source now.
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM subscription WHERE user_id = 1002", Integer.class))
+            .isEqualTo(1);
+        assertThat(sources.findByUrl(URL).orElseThrow().getOwnerId()).isEqualTo(1002L);
     }
 }

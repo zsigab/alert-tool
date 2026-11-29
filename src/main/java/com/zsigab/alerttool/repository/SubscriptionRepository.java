@@ -33,6 +33,12 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     boolean existsBySourceId(Long sourceId);
 
+    boolean existsBySourceIdAndUserId(Long sourceId, long userId);
+
+    /** Gives the smallest user ID among the subscribers of the source, or null if there is none. */
+    @Query("SELECT MIN(s.userId) FROM Subscription s WHERE s.sourceId = :sourceId")
+    Long findMinUserIdBySourceId(@Param("sourceId") Long sourceId);
+
     /** Gives the subscriptions that can match the alert. The caller must apply {@code MatchRules}. */
     default List<Subscription> findCandidates(Alert alert) {
         int severityRank = alert.getSeverity() == null ? -1 : alert.getSeverity().ordinal();

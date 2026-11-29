@@ -15,8 +15,12 @@ import org.springframework.stereotype.Component;
  * making the server call local or private addresses.
  *
  * <p>The check runs when the user saves the URL. The HTTP client runs it again before each poll
- * of a user-owned source, and for each redirect target. So a DNS change or a redirect cannot
- * reach a private address.
+ * of a user-owned source, and for each redirect target. So a redirect to a private address is
+ * refused, and a host that changes to a private address later is found at the next check.
+ *
+ * <p>Limit: the check and the connection are two separate DNS lookups. They give the same address
+ * only while the JVM DNS cache holds the entry (30 seconds, set at start-up). A change of the
+ * address between the two lookups, after the cache entry expires, is not covered.
  */
 @Component
 public class FeedUrlValidator {

@@ -15,7 +15,14 @@ import org.springframework.web.client.RestClient;
  * HTTP client for the sources. It sends a generic User-Agent and the conditional headers
  * (If-None-Match, If-Modified-Since). The client follows redirects by hand (at most 5). For a
  * source of a user (owner set), it checks the host with {@link FeedUrlValidator} before the first
- * request and before each redirect. So a redirect or a DNS change cannot reach a private address.
+ * request and before each redirect. So a redirect to a private address is refused.
+ *
+ * <p>Limit: the validator looks up the host name, and the JDK {@code HttpClient} looks it up again
+ * to connect. The JDK has no way to connect to the address that the validator checked. The two
+ * calls give the same address only while the JVM DNS cache holds the entry. The application sets
+ * {@code networkaddress.cache.ttl} to 30 seconds at start-up (see {@code AlertToolApplication}). A
+ * host with a very short DNS TTL that changes between the two lookups, after the cache entry
+ * expires, is not covered. Use a network rule (egress filter) to cover this case too.
  */
 @Component
 public class FeedHttpClient {
