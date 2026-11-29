@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: alert-tool
+  datasource:
+    url: ${ALERTTOOL_DB_URL:jdbc:postgresql://localhost:5432/alerttool}
+    username: ${ALERTTOOL_DB_USER:alerttool}
+    password: ${ALERTTOOL_DB_PASSWORD:alerttool}
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
