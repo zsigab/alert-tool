@@ -1,0 +1,3 @@
+- only exact prompts have been saved, not full history - planning steps and full discussion aren't there.
+- initial scope seems quite high (and my confidence with these API-s is quite low), so I'm scoping out some ideas. Application as an MVP will still meet the PM guidelines. But we have to keep it reasonable.
+- considering to try /goal and let the agent run.

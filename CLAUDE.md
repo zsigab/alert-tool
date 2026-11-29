@@ -8,6 +8,7 @@ This is a Java application. Maven builds it.
 
 ## Documentation
 - All project documentation is in the `docs/` folder (`@docs`). Examples: `docs/pm_requirement.md` and `docs/dev_plan.md`.
+- `docs/plan.md` overrides `docs/dev_plan.md`. If they conflict, follow `docs/plan.md`.
 - Read the documentation before you make a design or implementation decision.
 - Keep the documentation up to date.
 

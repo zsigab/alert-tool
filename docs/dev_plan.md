@@ -43,3 +43,10 @@
 
 ## Out of scope
 - Monitoring via Grafana, log collection, etc.
+- Kafka for the alert store -> Too much effort for now, we already have a Database we can leverage.
+- Detailed Market news feed (e.g. 'AAPL moved more than 5% in a day')
+- OIDC logins (Facebook, Google, Microsoft account, etc.)
+- BYOK private sources for news portals
+- Actual horizontal scaling with ShedLock (so that app instances don't poll the same service)
+- Deduplication of natural disasters from multiple sources
+- 
