@@ -39,6 +39,12 @@ class ChannelServiceLookAlikeUrlTest {
             "ftp://hooks.slack.com/services/T/B/x",
             "//hooks.slack.com/services/T/B/x",
             "https://hooks.slack.com",
+            "https://hooks.slack.com/services/../api/x",
+            "https://hooks.slack.com/services/%2e%2e/api/x",
+            "https://hooks.slack.com/services/%2E%2E/api/x",
+            "https://hooks.slack.com/services/.%2e/api/x",
+            "https://hooks.slack.com/services/%2e./api/x",
+            "https://hooks.slack.com/services/./T/B/x",
         };
         for (String url : bad) {
             assertThatThrownBy(() -> service.create(1, ChannelType.SLACK, url))

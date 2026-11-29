@@ -50,7 +50,7 @@ public class DeliveryPlanner {
         try {
             plan(event.alertId());
         } catch (RuntimeException e) {
-            LOG.error("Planning of the deliveries for alert {} failed", event.alertId(), e);
+            LOG.error("Planning of the deliveries for alert {} failed: {}", event.alertId(), e.getClass().getSimpleName());
         }
     }
 

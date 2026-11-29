@@ -140,6 +140,20 @@ class SlackWebhookSenderTest {
     }
 
     @Test
+    void rejectsDotSegmentsInThePath() {
+        SlackWebhookSender defaults = new SlackWebhookSender("https://hooks.slack.com/services/", "test");
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/T/B/x")).isTrue();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/../api/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/./T/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/T/..")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/%2e%2e/api/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/%2E%2E/api/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/.%2e/api/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/%2e/x")).isFalse();
+        assertThat(defaults.isAllowedUrl("https://hooks.slack.com/services/T/B/a..b")).isTrue();
+    }
+
+    @Test
     void textLeavesOutMissingParts() {
         Alert plain = new Alert("e", "Title", null, null, null, Instant.now(), null, null, null, null);
 

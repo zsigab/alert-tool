@@ -111,6 +111,8 @@ class SlackWireMockTest {
     private List<NotificationSender> senders;
     @Autowired
     private ChannelService channelService;
+    @Autowired
+    private BackoffPolicy defaultPolicy;
 
     private final ListAppender<ILoggingEvent> logs = new ListAppender<>();
     private TestClock clock;
@@ -198,7 +200,7 @@ class SlackWireMockTest {
     }
 
     @Test
-    void serverErrorRetriesWithBackoff1_2_4_8SecondsAndFailsAfterFiveTries() {
+    void serverErrorRetriesWithExplicitMaximumOfFiveTriesAndFailsAfterTheFifth() {
         SLACK.stubFor(post(urlEqualTo(HOOK)).willReturn(aResponse().withStatus(503)));
         prepare(hookUrl());
         DeliveryDispatcher dispatcher = dispatcher(5);
@@ -231,6 +233,57 @@ class SlackWireMockTest {
         assertThat(dispatcher.dispatchDue()).isZero();
         SLACK.verify(5, postRequestedFor(urlEqualTo(HOOK)));
         assertNoSecretInLogs();
+    }
+
+    @Test
+    void effectiveBackoffPolicyBeanHasSixTriesAndWaits1_2_4_8_16() {
+        assertThat(defaultPolicy.maxAttempts()).isEqualTo(6);
+        long[] waits = {1, 2, 4, 8, 16};
+        for (int i = 0; i < waits.length; i++) {
+            assertThat(defaultPolicy.delayAfter(i + 1)).isEqualTo(Duration.ofSeconds(waits[i]));
+        }
+        assertThat(defaultPolicy.isExhausted(5)).isFalse();
+        assertThat(defaultPolicy.isExhausted(6)).isTrue();
+    }
+
+    @Test
+    void defaultPolicySendsSixRequestsAndFailsAfterTheSixth() {
+        SLACK.stubFor(post(urlEqualTo(HOOK)).willReturn(aResponse().withStatus(503)));
+        prepare(hookUrl());
+        DeliveryDispatcher dispatcher = new DeliveryDispatcher(deliveries, channels, alerts, defaultPolicy,
+            senders, 50, clock);
+        long[] expectedWait = {1, 2, 4, 8, 16};
+
+        for (int i = 0; i < 5; i++) {
+            Instant before = clock.instant();
+            assertThat(dispatcher.dispatchDue()).as("try %d", i + 1).isEqualTo(1);
+            Delivery d = delivery();
+            assertThat(d.getStatus()).isEqualTo(DeliveryStatus.PENDING);
+            assertThat(d.getAttempts()).isEqualTo(i + 1);
+            assertThat(Duration.between(before, d.getNextAttemptAt()).toMillis())
+                .as("wait after try %d", i + 1).isEqualTo(expectedWait[i] * 1000);
+            clock.now = d.getNextAttemptAt();
+        }
+
+        assertThat(dispatcher.dispatchDue()).isEqualTo(1);
+        Delivery d = delivery();
+        assertThat(d.getStatus()).isEqualTo(DeliveryStatus.FAILED);
+        assertThat(d.getAttempts()).isEqualTo(6);
+        assertThat(d.getLastError()).contains("503");
+        clock.now = clock.now.plus(Duration.ofHours(1));
+        assertThat(dispatcher.dispatchDue()).isZero();
+        SLACK.verify(6, postRequestedFor(urlEqualTo(HOOK)));
+    }
+
+    @Test
+    void dotSegmentUrlsAreRejectedByTheChannelService() {
+        String base = "http://localhost:" + SLACK.getPort();
+        for (String path : new String[] {"/../api/x", "/services/../api/x", "/services/%2e%2e/api/x",
+            "/services/%2E%2E/api/x", "/services/.%2e/api/x", "/services/./x", "/services/%2e/x"}) {
+            org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> channelService.create(1, ChannelType.SLACK, base + path))
+                .as(path).isInstanceOf(IllegalArgumentException.class);
+        }
     }
 
     @Test

@@ -49,6 +49,7 @@ public class SlackWebhookSender implements NotificationSender {
     /**
      * True if the URL is a valid webhook URL inside the allowed prefix. The check parses both texts
      * as URIs. Scheme, host and port must be equal. The path must start with the path of the prefix.
+     * A path with a "." or ".." segment is not allowed.
      * A URL with user info is not allowed.
      */
     public boolean isAllowedUrl(String url) {
@@ -68,10 +69,24 @@ public class SlackWebhookSender implements NotificationSender {
             }
             String path = uri.getPath() == null ? "" : uri.getPath();
             String prefixPath = prefix.getPath() == null ? "" : prefix.getPath();
-            return path.startsWith(prefixPath);
+            return path.startsWith(prefixPath) && !hasDotSegment(uri.getRawPath());
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    /** True if the raw path has a "." or ".." segment, also in percent-encoded form (for example %2e%2e). */
+    private static boolean hasDotSegment(String rawPath) {
+        if (rawPath == null) {
+            return false;
+        }
+        for (String segment : rawPath.split("/", -1)) {
+            String decoded = segment.replaceAll("(?i)%2e", ".");
+            if (decoded.equals(".") || decoded.equals("..")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static int effectivePort(URI uri) {

@@ -5,8 +5,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * The retry rule. The wait after try n is {@code initial * 2^(n-1)}: 1 s, 2 s, 4 s, 8 s with the
- * defaults. After {@code maxAttempts} tries (default 5) the delivery is {@code FAILED}.
+ * The retry rule. The wait after try n is {@code initial * 2^(n-1)}: 1 s, 2 s, 4 s, 8 s, 16 s with the
+ * defaults. After {@code maxAttempts} tries (default 6) the delivery is {@code FAILED}.
  */
 @Component
 public class BackoffPolicy {
@@ -17,7 +17,7 @@ public class BackoffPolicy {
     private final int maxAttempts;
 
     public BackoffPolicy(@Value("${alerttool.notification.backoff-initial:PT1S}") Duration initial,
-                         @Value("${alerttool.notification.max-attempts:5}") int maxAttempts) {
+                         @Value("${alerttool.notification.max-attempts:6}") int maxAttempts) {
         if (initial.isNegative() || initial.isZero()) {
             throw new IllegalArgumentException("The first wait must be more than 0.");
         }

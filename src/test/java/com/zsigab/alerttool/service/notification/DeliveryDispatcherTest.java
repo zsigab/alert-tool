@@ -9,6 +9,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import org.slf4j.LoggerFactory;
 import com.zsigab.alerttool.model.Alert;
 import com.zsigab.alerttool.model.Channel;
 import com.zsigab.alerttool.model.ChannelType;
@@ -83,7 +87,7 @@ class DeliveryDispatcherTest {
     }
 
     @Test
-    void failsAfterFiveTriesWithTheDelaysOneTwoFourEight() {
+    void failsAfterTheConfiguredMaximumOfFiveTriesWithTheDelaysOneTwoFourEight() {
         doThrow(new NotificationException("down", true)).when(slack).send(any(), any());
         Delivery delivery = delivery();
         Instant now = NOW;
@@ -183,5 +187,29 @@ class DeliveryDispatcherTest {
 
         assertThat(handled).isEqualTo(2);
         assertThat(second.getStatus()).isEqualTo(DeliveryStatus.SENT);
+    }
+
+    @Test
+    void logsShowOnlyTheExceptionType() {
+        Logger logger = (Logger) LoggerFactory.getLogger(DeliveryDispatcher.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            doThrow(new IllegalStateException("secret-text")).when(slack).send(any(), any());
+            dispatcher.dispatch(delivery());
+            when(deliveries.findByStatusAndNextAttemptAtLessThanEqualOrderByNextAttemptAtAscIdAsc(
+                any(), any(), any(Pageable.class))).thenReturn(List.of(delivery()));
+            when(deliveries.save(any())).thenThrow(new IllegalStateException("secret-text"));
+            dispatcher.dispatchDue();
+        } finally {
+            logger.detachAppender(appender);
+        }
+
+        assertThat(appender.list).hasSize(3);
+        for (ILoggingEvent event : appender.list) {
+            assertThat(event.getFormattedMessage()).contains("IllegalStateException").doesNotContain("secret-text");
+            assertThat(event.getThrowableProxy()).isNull();
+        }
     }
 }

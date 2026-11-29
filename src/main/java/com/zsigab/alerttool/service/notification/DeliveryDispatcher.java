@@ -66,7 +66,7 @@ public class DeliveryDispatcher {
             try {
                 dispatch(delivery);
             } catch (RuntimeException e) {
-                LOG.error("Dispatch of delivery {} failed", delivery.getId(), e);
+                LOG.error("Dispatch of delivery {} failed: {}", delivery.getId(), e.getClass().getSimpleName());
             }
         }
         return due.size();

@@ -55,9 +55,9 @@ alerttool:
     # Wait after the first failed try. The wait doubles after each try.
     backoff-initial: PT1S
     # Maximum number of tries for one delivery. Then the status is FAILED.
-    max-attempts: 5
+    max-attempts: 6
     email:
       from: ${ALERTTOOL_MAIL_FROM:alert-tool@localhost}
     slack:
-      # A webhook URL must start with this text.
+      # The URL must have the same scheme, host and port as this value, and its path must start with the path of this value.
       allowed-url-prefix: https://hooks.slack.com/

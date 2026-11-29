@@ -8,6 +8,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import org.slf4j.LoggerFactory;
 import com.zsigab.alerttool.model.LocationMode;
 import com.zsigab.alerttool.model.Subscription;
 import com.zsigab.alerttool.repository.ChannelRepository;
@@ -68,6 +72,29 @@ class DeliveryPlannerTest {
 
         assertThat(planner.plan(5)).isZero();
         verify(deliveries, never()).insertIfAbsent(anyLong(), anyLong(), anyLong(), any());
+    }
+
+    @Test
+    void logsShowOnlyTheExceptionType() {
+        Logger logger = (Logger) LoggerFactory.getLogger(DeliveryPlanner.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            when(matcher.findMatches(5L)).thenThrow(new IllegalStateException("secret-text"));
+            planner.onAlertStored(new AlertStored(5, 1, "NEWS"));
+            when(matcher.findMatches(6L)).thenReturn(List.of(subscription(1)));
+            when(channels.findEnabledIdsBySubscriptionId(1L)).thenThrow(new IllegalStateException("secret-text"));
+            planner.plan(6);
+        } finally {
+            logger.detachAppender(appender);
+        }
+
+        assertThat(appender.list).hasSize(2);
+        for (ILoggingEvent event : appender.list) {
+            assertThat(event.getFormattedMessage()).contains("IllegalStateException").doesNotContain("secret-text");
+            assertThat(event.getThrowableProxy()).isNull();
+        }
     }
 
     @Test
