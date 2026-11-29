@@ -18,6 +18,24 @@ This is a Java application. Maven builds it.
 - A hook runs the tests before each `git commit`. A failed test blocks the commit.
 - Write commit messages as the `commit-message` skill specifies.
 
+## Development loop
+Three subagents in `.claude/agents/` implement the milestones in `docs/plan.md`:
+- `developer` (Sonnet): implements the milestone and its unit tests.
+- `tester` (Sonnet): verifies the milestone against the plan and writes integration tests.
+- `reviewer` (Opus): reviews the changes. It is read-only.
+
+The main session is the orchestrator. Do one milestone at a time:
+1. Start the `developer` with the milestone ID.
+2. Start the `tester` with the milestone ID.
+3. Start the `reviewer` with the milestone ID. Do not give it the developer's report.
+4. If the tester reports `FAIL` or the reviewer reports `CHANGES REQUESTED`, start the `developer` with the findings. Then go to step 2.
+5. Do a maximum of 3 rounds. If the milestone is not complete after 3 rounds, stop and report the blockers to the user.
+6. When the tester reports `PASS` and the reviewer reports `APPROVED`, commit with the `commit-message` skill.
+7. Write a status line: `<milestone>: mvn verify BUILD SUCCESS, tester PASS, reviewer APPROVED, committed <hash>`.
+
+Only the orchestrator commits. Use `/goal` for each milestone. Example:
+`/goal M2 is committed with the status line from the development loop, or 3 rounds are done and the blockers are reported`
+
 ## Answering questions
 - When you answer a question, always state your confidence level (high, medium, low, or a percentage).
 - Say briefly what the confidence level is based on.

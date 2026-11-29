@@ -1,3 +1,8 @@
 - only exact prompts have been saved, not full history - planning steps and full discussion aren't there.
 - initial scope seems quite high (and my confidence with these API-s is quite low), so I'm scoping out some ideas. Application as an MVP will still meet the PM guidelines. But we have to keep it reasonable.
 - considering to try /goal and let the agent run.
+  - Claude gave some good ideas here:
+    - Remove Agent from each subagent's tools. If you do not, they can start their own subagents.
+    - Only the orchestrator commits, with the commit-message skill. Your pre-commit hook adds one more test gate.
+    - Use one goal for each milestone, not one goal for M1–M7. Each milestone then ends at a checkpoint where you can look at the result. M5 (security) and M6 (the UI) need your review most. M0 is already done.
+    - Example: /goal M2 is committed, mvn verify passed, the tester reported PASS and the reviewer reported APPROVED on the final diff, or stop after 3 dev/test/review rounds and report the blockers.
