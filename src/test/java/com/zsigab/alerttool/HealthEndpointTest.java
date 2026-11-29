@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.zsigab.alerttool.repository.AlertRepository;
+import com.zsigab.alerttool.repository.AppUserRepository;
+import com.zsigab.alerttool.service.subscription.SubscriptionService;
 import com.zsigab.alerttool.repository.ChannelRepository;
 import com.zsigab.alerttool.repository.DeliveryRepository;
 import com.zsigab.alerttool.repository.SourceRepository;
@@ -39,6 +41,10 @@ class HealthEndpointTest {
     private ChannelRepository channels;
     @MockitoBean
     private DeliveryRepository deliveries;
+    @MockitoBean
+    private AppUserRepository appUsers;
+    @MockitoBean
+    private SubscriptionService subscriptionService;
 
     @Autowired
     private MockMvc mockMvc;

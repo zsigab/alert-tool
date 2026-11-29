@@ -55,11 +55,11 @@ public class IngestService {
         fetcherList.forEach(f -> fetchers.put(f.kind(), f));
     }
 
-    /** Polls each enabled source that is due. Returns the number of new alerts. */
+    /** Polls each pollable source that is due (see {@code SourceRepository.findPollable}). Returns the number of new alerts. */
     public int pollDueSources() {
         Instant now = clock.instant();
         int created = 0;
-        for (Source source : sources.findByEnabledTrueOrderByIdAsc()) {
+        for (Source source : sources.findPollable()) {
             if (source.isDue(now)) {
                 created += poll(source);
             }

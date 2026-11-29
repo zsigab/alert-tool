@@ -99,6 +99,8 @@ class NotificationDatabaseTest {
 
     @BeforeEach
     void clean() {
+        jdbc.update("INSERT INTO app_user (id, email, role, auth_provider, password_hash, created_at) "
+            + "VALUES (1, 'test-user@example.com', 'USER', 'LOCAL', 'x', now()) ON CONFLICT DO NOTHING");
         SLACK_STATUS.set(200);
         SLACK_BODIES.clear();
         jdbc.update("DELETE FROM delivery");

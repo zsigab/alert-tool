@@ -29,6 +29,10 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     List<Subscription> findByUserIdOrderByIdAsc(long userId);
 
+    long countByUserId(long userId);
+
+    boolean existsBySourceId(Long sourceId);
+
     /** Gives the subscriptions that can match the alert. The caller must apply {@code MatchRules}. */
     default List<Subscription> findCandidates(Alert alert) {
         int severityRank = alert.getSeverity() == null ? -1 : alert.getSeverity().ordinal();

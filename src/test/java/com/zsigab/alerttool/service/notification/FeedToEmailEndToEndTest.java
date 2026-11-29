@@ -98,6 +98,8 @@ class FeedToEmailEndToEndTest {
 
     @BeforeEach
     void clean() throws Exception {
+        jdbc.update("INSERT INTO app_user (id, email, role, auth_provider, password_hash, created_at) "
+            + "VALUES (1, 'test-user@example.com', 'USER', 'LOCAL', 'x', now()) ON CONFLICT DO NOTHING");
         jdbc.update("DELETE FROM delivery");
         jdbc.update("DELETE FROM subscription_channel");
         jdbc.update("DELETE FROM channel");

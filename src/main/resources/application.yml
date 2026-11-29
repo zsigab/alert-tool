@@ -24,6 +24,12 @@ spring:
       ddl-auto: validate
     open-in-view: false
 
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+
 management:
   endpoints:
     web:
@@ -43,6 +49,20 @@ alerttool:
     user-agent: alert-tool/@project.version@
     # Largest body of a source answer, in bytes. A larger body gives an error status.
     max-body-bytes: 5242880
+  admin:
+    # The admin account. The app makes it at start-up. An existing user with this email gets the
+    # role ADMIN and this password. If both values are empty, there is no admin.
+    email: ${ALERTTOOL_ADMIN_EMAIL:}
+    password: ${ALERTTOOL_ADMIN_PASSWORD:}
+  limits:
+    # Maximum number of channels and of subscriptions for one user.
+    max-channels: 10
+    max-subscriptions: 50
+    # Maximum number of custom feeds (sources) that one user can make.
+    max-sources: 10
+  custom-rss:
+    # Set to true to allow feed URLs with private or local addresses (only for tests).
+    allow-private-hosts: false
   encryption:
     # Key for AES-GCM encryption of stored secrets: 32 random bytes in Base64. The app does not start without it.
     key: ${ALERTTOOL_ENCRYPTION_KEY:}

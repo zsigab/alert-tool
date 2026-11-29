@@ -114,7 +114,7 @@ class IngestServiceTest {
     @Test
     void pollsOnlyDueSources() {
         Source recent = source(9, "NEWS", SourceKind.RSS, NOW.minusSeconds(10));
-        when(sources.findByEnabledTrueOrderByIdAsc()).thenReturn(List.of(source, recent));
+        when(sources.findPollable()).thenReturn(List.of(source, recent));
         when(fetcher.fetch(source, http)).thenReturn(new FetchResult(false, List.of(alert1), null, null));
 
         assertThat(service.pollDueSources()).isEqualTo(1);

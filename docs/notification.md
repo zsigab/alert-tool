@@ -4,8 +4,8 @@
 New alert -> `AlertStored` event -> `DeliveryPlanner` -> `delivery` rows (`PENDING`) -> `DeliveryDispatcher` -> sender -> `SENT`, a new try, or `FAILED`.
 
 ## Tables (migration `V4__channel_and_delivery.sql`)
-- `channel(id, user_id, type, config_enc, enabled)`. `type` is `EMAIL` or `SLACK`. `config_enc` holds the target (email address or Slack webhook URL), encrypted. `user_id` has no foreign key until `app_user` exists (M5).
-- `subscription_channel(subscription_id, channel_id)`. It links a subscription to its channels. `ChannelRepository.link` writes it. The M5 endpoints will call it.
+- `channel(id, user_id, type, config_enc, enabled)`. `type` is `EMAIL` or `SLACK`. `config_enc` holds the target (email address or Slack webhook URL), encrypted. `user_id` has a foreign key to `app_user` since migration `V5` (`ON DELETE CASCADE`).
+- `subscription_channel(subscription_id, channel_id)`. It links a subscription to its channels. `ChannelRepository.link` writes it. `ChannelController` and `SubscriptionService` (M5) call it.
 - `delivery(id, subscription_id, alert_id, channel_id, status, attempts, next_attempt_at, last_error, sent_at)`. The key `(subscription_id, alert_id, channel_id)` is unique.
 
 ## Encryption
@@ -39,4 +39,4 @@ A sender throws `NotificationException(message, retryable)`. A delivery that is 
 - `EmailSender`: plain text message with Spring `JavaMailSender`. Settings: `spring.mail.*` (docker compose sets the host and port of Mailpit), and `alerttool.notification.email.from` (`ALERTTOOL_MAIL_FROM`, default `alert-tool@localhost`). Without `spring.mail.host` there is no mail sender and each send fails. Line breaks are removed from the subject.
 - `SlackWebhookSender`: POST of `{"text": ...}` (mrkdwn, with `&`, `<`, `>` escaped). The URL must be inside `alerttool.notification.slack.allowed-url-prefix` (default `https://hooks.slack.com/`). The check parses both as URIs: scheme, host and port must be equal, the path must start with the prefix path, a path with a `.` or `..` segment (also percent-encoded) is not allowed, and user info is not allowed. The client uses HTTP/1.1. This stops a user from making the server call any address. Redirects are not followed. Error messages hold only the HTTP status or the exception type, never the URL.
 
-`ChannelService.create(userId, type, target)` checks the target (email format, Slack URL prefix) and saves the channel. M5 will call it.
+`ChannelService.create(userId, type, target)` checks the target (email format, Slack URL prefix) and saves the channel. `ChannelController` calls it. It stops at `alerttool.limits.max-channels` (default 10) channels for each user.

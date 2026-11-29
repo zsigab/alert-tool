@@ -23,4 +23,4 @@ Migration `V3__subscription.sql` adds the table `subscription` (see `docs/plan.m
 The SQL check and the Java check agree, except for a point at the edge of the radius. There, Java decides.
 
 ## Input checks
-The `Subscription` constructor rejects an `AREA` subscription without codes, and a `RADIUS` subscription without a valid center or a positive radius. It saves country and region codes in upper case and keywords in lower case. M5 must reject a location filter or severity filter for an alert type that does not support it (see `Capabilities`).
+The `Subscription` constructor rejects an `AREA` subscription without codes, and a `RADIUS` subscription without a valid center or a positive radius. It saves country and region codes in upper case and keywords in lower case. `SubscriptionService` (M5) rejects a location filter or severity filter for an alert type that does not support it (see `Capabilities`). See `docs/security-api.md`.

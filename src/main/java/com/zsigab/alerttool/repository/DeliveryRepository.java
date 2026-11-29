@@ -29,6 +29,8 @@ public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
     List<Delivery> findByStatusAndNextAttemptAtLessThanEqualOrderByNextAttemptAtAscIdAsc(
         DeliveryStatus status, Instant now, Pageable page);
 
+    long countByStatus(DeliveryStatus status);
+
     /** The deliveries with the status, newest first. The admin dashboard uses it for failed deliveries. */
     List<Delivery> findByStatusOrderByIdDesc(DeliveryStatus status, Pageable page);
 }

@@ -46,6 +46,8 @@ class SubscriptionMatcherExtraTest {
 
     @BeforeEach
     void clean() {
+        jdbc.update("INSERT INTO app_user (id, email, role, auth_provider, password_hash, created_at) "
+            + "VALUES (1, 'test-user@example.com', 'USER', 'LOCAL', 'x', now()) ON CONFLICT DO NOTHING");
         jdbc.update("DELETE FROM subscription");
         jdbc.update("DELETE FROM alert");
         sourceId = jdbc.queryForObject("SELECT id FROM source WHERE kind = 'GDACS'", Long.class);

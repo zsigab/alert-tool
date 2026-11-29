@@ -1,0 +1,21 @@
+# Stub for external login. Use it with: SPRING_PROFILES_ACTIVE=oidc
+# It is off by default. Set the client IDs and secrets in the environment.
+# The redirect URI at the provider is {baseUrl}/login/oauth2/code/{registrationId}.
+# The app maps each login to a row of app_user (see AppOidcUserService and AppOAuth2UserService).
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${ALERTTOOL_OIDC_GOOGLE_CLIENT_ID:unset}
+            client-secret: ${ALERTTOOL_OIDC_GOOGLE_CLIENT_SECRET:unset}
+            scope: openid,email,profile
+          github:
+            client-id: ${ALERTTOOL_OIDC_GITHUB_CLIENT_ID:unset}
+            client-secret: ${ALERTTOOL_OIDC_GITHUB_CLIENT_SECRET:unset}
+            scope: user:email
+          facebook:
+            client-id: ${ALERTTOOL_OIDC_FACEBOOK_CLIENT_ID:unset}
+            client-secret: ${ALERTTOOL_OIDC_FACEBOOK_CLIENT_SECRET:unset}
+            scope: email

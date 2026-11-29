@@ -105,6 +105,8 @@ class HungSmtpDoesNotBlockIngestTest {
 
     @Test
     void ingestKeepsRunningWhileTheSendIsStuck() throws Exception {
+        jdbc.update("INSERT INTO app_user (id, email, role, auth_provider, password_hash, created_at) "
+            + "VALUES (1, 'test-user@example.com', 'USER', 'LOCAL', 'x', now()) ON CONFLICT DO NOTHING");
         long sourceId = jdbc.queryForObject("SELECT id FROM source LIMIT 1", Long.class);
         long alertId = jdbc.queryForObject("""
             INSERT INTO alert (source_id, alert_type, external_id, title, published_at, fetched_at)

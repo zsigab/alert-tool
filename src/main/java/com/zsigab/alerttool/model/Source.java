@@ -69,6 +69,13 @@ public class Source {
         this.pollIntervalSeconds = pollIntervalSeconds;
     }
 
+    /** Makes a source that a user owns (custom RSS). */
+    public Source(String alertType, SourceKind kind, String name, String url, int pollIntervalSeconds,
+                  long ownerId) {
+        this(alertType, kind, name, url, pollIntervalSeconds);
+        this.ownerId = ownerId;
+    }
+
     /** True if the source was never polled, or the poll interval is over. */
     public boolean isDue(Instant now) {
         return lastPolledAt == null || !now.isBefore(lastPolledAt.plus(Duration.ofSeconds(pollIntervalSeconds)));

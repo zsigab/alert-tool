@@ -13,6 +13,14 @@ public interface ChannelRepository extends JpaRepository<Channel, Long> {
 
     List<Channel> findByUserIdOrderByIdAsc(long userId);
 
+    long countByUserId(long userId);
+
+    /** The IDs of all channels of a subscription (also disabled ones). */
+    @Query(nativeQuery = true, value = """
+        SELECT channel_id FROM subscription_channel WHERE subscription_id = :subscriptionId ORDER BY channel_id
+        """)
+    List<Long> findIdsBySubscriptionId(@Param("subscriptionId") long subscriptionId);
+
     /** The IDs of the enabled channels of a subscription. It does not read or decrypt the targets. */
     @Query(nativeQuery = true, value = """
         SELECT c.id FROM channel c

@@ -1,8 +1,10 @@
 package com.zsigab.alerttool.service.ingest.fetcher;
 
 import com.zsigab.alerttool.model.Source;
+import com.zsigab.alerttool.service.ingest.FeedUrlValidator;
 import java.net.URI;
 import java.time.Duration;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -11,20 +13,32 @@ import org.springframework.web.client.RestClient;
 
 /**
  * HTTP client for the sources. It sends a generic User-Agent and the conditional headers
- * (If-None-Match, If-Modified-Since).
+ * (If-None-Match, If-Modified-Since). The client follows redirects by hand (at most 5). For a
+ * source of a user (owner set), it checks the host with {@link FeedUrlValidator} before the first
+ * request and before each redirect. So a redirect or a DNS change cannot reach a private address.
  */
 @Component
 public class FeedHttpClient {
 
     private final RestClient client;
-    private final long maxBodyBytes;
+    private static final int MAX_REDIRECTS = 5;
 
+    private final long maxBodyBytes;
+    private final FeedUrlValidator validator;
+
+    FeedHttpClient(String userAgent, long maxBodyBytes) {
+        this(userAgent, maxBodyBytes, new FeedUrlValidator(true));
+    }
+
+    @Autowired
     public FeedHttpClient(@Value("${alerttool.ingest.user-agent:alert-tool/dev}") String userAgent,
-                          @Value("${alerttool.ingest.max-body-bytes:5242880}") long maxBodyBytes) {
+                          @Value("${alerttool.ingest.max-body-bytes:5242880}") long maxBodyBytes,
+                          FeedUrlValidator validator) {
+        this.validator = validator;
         this.maxBodyBytes = maxBodyBytes;
         java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
-            .followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+            .followRedirects(java.net.http.HttpClient.Redirect.NEVER)
             .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(Duration.ofSeconds(30));
@@ -36,8 +50,29 @@ public class FeedHttpClient {
 
     /** Gets the URL of the source. A status of 400 or more gives an {@link IllegalStateException}. */
     public FeedResponse get(Source source) {
+        URI uri = URI.create(source.getUrl());
+        for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
+            if (source.getOwnerId() != null) {
+                validator.validate(uri.toString());
+            }
+            Object result = getOnce(source, uri);
+            if (result instanceof FeedResponse response) {
+                return response;
+            }
+            URI target = uri.resolve((String) result);
+            String scheme = target.getScheme();
+            if (scheme == null || !(scheme.equalsIgnoreCase("http") || scheme.equalsIgnoreCase("https"))) {
+                throw new IllegalStateException("Redirect to a URL that is not http or https");
+            }
+            uri = target;
+        }
+        throw new IllegalStateException("Too many redirects");
+    }
+
+    /** Gives a {@link FeedResponse}, or the Location header (a String) for a redirect. */
+    private Object getOnce(Source source, URI uri) {
         return client.get()
-            .uri(URI.create(source.getUrl()))
+            .uri(uri)
             .headers(h -> {
                 if (source.getEtag() != null) {
                     h.set(HttpHeaders.IF_NONE_MATCH, source.getEtag());
@@ -50,6 +85,13 @@ public class FeedHttpClient {
                 int status = response.getStatusCode().value();
                 if (status == 304) {
                     return new FeedResponse(304, null, source.getEtag(), source.getLastModified());
+                }
+                if (status >= 300 && status < 400) {
+                    String location = response.getHeaders().getFirst(HttpHeaders.LOCATION);
+                    if (location != null && status != 304 && status != 300) {
+                        return location;
+                    }
+                    throw new IllegalStateException("HTTP " + status);
                 }
                 if (status >= 400) {
                     throw new IllegalStateException("HTTP " + status);
