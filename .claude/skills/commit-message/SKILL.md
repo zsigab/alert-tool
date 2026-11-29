@@ -1,6 +1,6 @@
 ---
 name: commit-message
-description: Use this skill each time you write a git commit message. It gives the required format - "<TYPE> - Title" followed by a bullet list of changes in ASD-STE-100.
+description: Use this skill each time you write a git commit message. It gives the required format - "<TYPE> - Title" followed by a bullet list of changes in ASD-STE-100. The type is the milestone ID (for example M1) when the commit belongs to a milestone.
 ---
 
 # Commit message format
@@ -22,7 +22,9 @@ Use this format:
 - Do not put a period at the end.
 
 ## Types
-Write the type in capital letters. Use one of these types:
+If the commit belongs to a milestone in `docs/plan.md`, use the milestone ID as the type. Example: `M1`, `M2`. This includes fixes and tests for that milestone.
+
+If the commit does not belong to a milestone, write the type in capital letters. Use one of these types:
 
 | Type | Use it when you... |
 |------|--------------------|
@@ -46,7 +48,18 @@ Write the type in capital letters. Use one of these types:
   - Do not use filler words.
 - Say what changed and why, if the reason is not clear.
 
-## Example
+## Examples
+
+Commit for a milestone:
+
+```
+M1 - Add project skeleton and CI
+
+- Add `pom.xml` with Java 21 and Spring Boot 4.
+- Add the GitHub workflow for build and image push.
+```
+
+Commit without a milestone:
 
 ```
 FEAT - Add threshold check for alert rules
