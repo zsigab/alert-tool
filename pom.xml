@@ -21,6 +21,10 @@
     <java.version>21</java.version>
     <!-- Spring Boot 4 manages Testcontainers 2.x. Rome is not managed. See docs/compatibility.md. -->
     <rome.version>2.1.0</rome.version>
+    <frontend-plugin.version>2.0.2</frontend-plugin.version>
+    <node.version>v22.12.0</node.version>
+    <!-- Set -Dfrontend.skip=true to skip the UI build and the UI tests. -->
+    <frontend.skip>false</frontend.skip>
   </properties>
 
   <dependencies>
@@ -123,6 +127,38 @@
 
   <build>
     <plugins>
+      <plugin>
+        <!-- Builds the React UI (folder frontend/) into target/classes/static. The jar serves it. -->
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>${frontend-plugin.version}</version>
+        <configuration>
+          <workingDirectory>frontend</workingDirectory>
+          <nodeVersion>${node.version}</nodeVersion>
+          <skip>${frontend.skip}</skip>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-npm</id>
+            <goals><goal>install-node-and-npm</goal></goals>
+          </execution>
+          <execution>
+            <id>npm-install</id>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>ci</arguments></configuration>
+          </execution>
+          <execution>
+            <id>npm-test</id>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>run test</arguments></configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>run build</arguments></configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>

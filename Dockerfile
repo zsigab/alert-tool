@@ -4,6 +4,7 @@ WORKDIR /build
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
+COPY frontend ./frontend
 RUN mvn -B -q package -DskipTests
 
 # Stage 2: run the jar on a small JRE image.
