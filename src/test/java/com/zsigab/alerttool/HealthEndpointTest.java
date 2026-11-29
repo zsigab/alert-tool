@@ -4,17 +4,19 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.zsigab.alerttool.repository.AlertRepository;
+import com.zsigab.alerttool.repository.SourceRepository;
+import com.zsigab.alerttool.repository.SubscriptionRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Checks that the app starts and that the health endpoint answers UP. No database is used.
- * The repositories need a JdbcTemplate, so the test uses a mock.
+ * Without a data source there are no JPA repositories, so the test uses mocks.
  */
 @SpringBootTest(properties = {
     "spring.autoconfigure.exclude="
@@ -26,7 +28,11 @@ import org.springframework.test.web.servlet.MockMvc;
 class HealthEndpointTest {
 
     @MockitoBean
-    private JdbcTemplate jdbcTemplate;
+    private SourceRepository sources;
+    @MockitoBean
+    private AlertRepository alerts;
+    @MockitoBean
+    private SubscriptionRepository subscriptions;
 
     @Autowired
     private MockMvc mockMvc;

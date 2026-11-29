@@ -7,6 +7,11 @@ spring:
     password: ${ALERTTOOL_DB_PASSWORD:alerttool}
   flyway:
     enabled: true
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that the entities match the tables.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 management:
   endpoints:

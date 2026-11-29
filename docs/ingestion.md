@@ -28,7 +28,9 @@ Country codes are ISO 3166-1 alpha-3 for all sources (GDACS gives alpha-3).
 GDACS has no MEDIUM value. The plan does not define the exact mapping, so this is a decision of M2.
 
 ## Storage
-Migration `V2__source_and_alert.sql` creates `source` and `alert` and seeds 10 default sources. The URL of a source is unique. An alert is unique by `(source_id, external_id)`. The insert uses `ON CONFLICT DO NOTHING`. `source.owner_id` has no foreign key yet. M5 adds it with the user table.
+Migration `V2__source_and_alert.sql` creates `source` and `alert` and seeds 10 default sources. The URL of a source is unique. An alert is unique by `(source_id, external_id)`. `IngestService` checks `AlertRepository.existsBySourceIdAndExternalId` before it saves an alert. Only one scheduler thread polls, so this check is safe. The unique key stays as the last guard. `SourceRepository.saveStatus` is a JPQL update of the status columns only, so a poll does not overwrite other columns (for example `enabled`).
+
+Data access uses Spring Data JPA. The entities are in `model`, the repositories in `repository`. Hibernate Spatial maps `alert.location` to a JTS `Point`. The `text[]` columns map to `List<String>`. `source.owner_id` has no foreign key yet. M5 adds it with the user table.
 
 ## HTTP rules
 `FeedHttpClient` sends `User-Agent: alert-tool/<version>`, `If-None-Match` (ETag), and `If-Modified-Since`. A 304 answer gives status `NOT_MODIFIED`. The client reads at most `alerttool.ingest.max-body-bytes` bytes (default 5 MB, 5242880). A larger body stops the read and gives an `ERROR` status. RSS and GDACS bodies go to Rome as raw bytes through `XmlReader`, so the HTTP charset and the XML declaration apply (for example ISO-8859-1). JSON bodies are UTF-8. The poll intervals are 900 s for GDACS and 300 s for the other sources.

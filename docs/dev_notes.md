@@ -8,4 +8,7 @@
     - Use one goal for each milestone, not one goal for M1–M7. Each milestone then ends at a checkpoint where you can look at the result. M5 (security) and M6 (the UI) need your review most. M0 is already done.
     - Example: /goal M2 is committed, mvn verify passed, the tester reported PASS and the reviewer reported APPROVED on the final diff, or stop after 3 dev/test/review rounds and report the blockers.
 - Milestone 1 implemented. Stack is running with docker-compose. H2 DB with a local setup would be cool if we need a quick debugging option. Not putting this into scope yet. Reviewing codebase while running M2 tasks. Code review is OK.
-- Milestone 2 in progress. 
+- Milestone 2 implemented. Agents ran nicely. I found some quirks in the reporting, and realized for the detailed code reviews, I should also have access to the agent loop -> docs/milestones will now contain these. Starting review of changes while M3 is running.
+- Milestone 3 started and finished.
+- Realized while reviewing that I didn't instruct Claude enough with how I want the packages structured and to use Hibernate. Amending this, asked for a refactor.
+- Review refactor and M2/M3 now in one go before proceeding with M4.

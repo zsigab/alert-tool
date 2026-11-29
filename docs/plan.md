@@ -29,6 +29,8 @@ Out of scope for MVP: BYOK (user API keys), price-threshold alerts, multi-instan
 | Location | Codes from the source (country/region) + radius (PostGIS `ST_DWithin`). Offered only for alert types that have location data. | No polygon import. |
 | Packaging | One Docker image: React build inside the Spring Boot jar. | One artifact for GHCR. |
 | Package | `com.zsigab.alerttool` | User request. |
+| Data access | Spring Data JPA (Hibernate) with JPA entities. Hibernate Spatial maps the PostGIS `geography` columns to JTS `Point`. Flyway owns the schema (`ddl-auto: validate`). Native queries only where PostGIS functions are necessary (`ST_DWithin`). | Little CRUD, so JPA is simpler than hand-written `JdbcTemplate` SQL. Changed after M3 (user request). |
+| Package layout | By type, not by feature (see "Architecture"). | User request after M3. |
 
 ## Alert types and sources
 An **alert type** is what the user subscribes to. A **source** is where the app fetches data. One type can have many sources. The app ships the types and their default sources.
@@ -65,15 +67,20 @@ Notes:
 15. **Cross-source duplicates** (new). GDACS also reports USGS earthquakes. MVP: no cross-source deduplication. Open point.
 
 ## Architecture
-One Maven module, base package `com.zsigab.alerttool`, packages by feature:
-- `alerttype` — `AlertTypeDefinition` interface (`key()`, `displayName()`, `capabilities()` = location / severity / keywords / user URL). One Spring bean per type: `NaturalDisasterType`, `MarketType`, `NewsType`, `CustomRssType`. New type = new bean + its sources. REST `GET /api/alert-types` returns types and capabilities for the UI.
-- `source` — `Source` entity (type key, kind, URL/config, owner for custom RSS, enabled, last poll status, ETag). `SourceFetcher` interface with `RssFetcher` (Rome), `GdacsFetcher`, `UsgsFetcher`, `NwsFetcher`. `IngestScheduler` polls due sources.
-- `alert` — `Alert` entity, store (insert `ON CONFLICT DO NOTHING`), `AlertBus` (in-process Spring events now).
-- `subscription` — entity, CRUD, `SubscriptionMatcher` (SQL prefilter on type, source, severity, location; keywords in Java).
-- `notification` — `NotificationSender` SPI (`channelType()`, `send(channel, alert)`), `EmailSender`, `SlackWebhookSender`, `DeliveryDispatcher` (scheduler, retry/backoff). Discord/push later = new sender + enum value.
-- `user` / `security` — Spring Security, local login, registration, roles `USER`/`ADMIN`, admin bootstrap from env, OIDC stub (`spring-boot-starter-oauth2-client`, config in profile `oidc`, `OidcUserService` that maps to `app_user`; disabled by default).
-- `admin` — admin REST endpoints.
-- `crypto` — JPA `AttributeConverter` for encrypted columns.
+One Maven module, base package `com.zsigab.alerttool`. Packages are by type (layer), not by feature. Inside `service`, a subpackage holds one area.
+- `config` — Spring configuration (`SchedulingConfig`; later the security configuration).
+- `model` — JPA entities and their enums: `Source`, `Alert`, `Subscription`, `Severity`, `SourceKind`, `LocationMode`. Later `AppUser`, `Channel`, `Delivery`.
+- `repository` — Spring Data JPA repositories: `SourceRepository`, `AlertRepository`, `SubscriptionRepository`.
+- `controller` — REST controllers. `AlertTypeController`: `GET /api/alert-types` returns types and capabilities for the UI. Later the user and admin endpoints.
+- `service` — `AlertBus` (in-process Spring events now), `SpringEventAlertBus`, the event `AlertStored`.
+- `service.alerttype` — `AlertTypeDefinition` interface (`key()`, `displayName()`, `capabilities()` = location / severity / keywords / user URL). One Spring bean per type: `NaturalDisasterType`, `MarketType`, `NewsType`, `CustomRssType`. New type = new bean + its sources.
+- `service.ingest` — `IngestService` (fetch, store new alerts, publish), `IngestScheduler` (polls due sources).
+- `service.ingest.fetcher` — `SourceFetcher` interface with `RssFetcher` (Rome), `GdacsFetcher`, `UsgsFetcher`, `NwsFetcher`. `FeedHttpClient`. A fetcher makes new `Alert` entities. The ingest service sets the source and saves them.
+- `service.subscription` — `SubscriptionMatcher` (SQL prefilter on type, source, severity, location; keywords in Java), `MatchRules`.
+- `service.notification` — `NotificationSender` SPI (`channelType()`, `send(channel, alert)`), `EmailSender`, `SlackWebhookSender`, `DeliveryDispatcher` (scheduler, retry/backoff). Discord/push later = new sender + enum value.
+- `service.user` / `config` (security) — Spring Security, local login, registration, roles `USER`/`ADMIN`, admin bootstrap from env, OIDC stub (`spring-boot-starter-oauth2-client`, config in profile `oidc`, `OidcUserService` that maps to `app_user`; disabled by default).
+- `controller` (admin) — admin REST endpoints.
+- `model.converter` — JPA `AttributeConverter` for encrypted columns.
 - `frontend/` — React + Vite + TypeScript, built by `frontend-maven-plugin` into `static/`.
 
 Flow: poll source → normalize → store alert → publish on `AlertBus` → matcher writes `delivery` rows (`PENDING`) → dispatcher sends → `SENT` / retry / `FAILED`.

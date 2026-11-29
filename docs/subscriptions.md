@@ -1,12 +1,12 @@
 # Subscriptions and matching (M3)
 
 ## Table
-Migration `V3__subscription.sql` adds the table `subscription` (see `docs/plan.md`). The table has no foreign key to `app_user` (M5) and no table `subscription_channel` (M4, needs `channel`). These come with those milestones. The data access uses `JdbcTemplate`, as in M2.
+Migration `V3__subscription.sql` adds the table `subscription` (see `docs/plan.md`). The table has no foreign key to `app_user` (M5) and no table `subscription_channel` (M4, needs `channel`). These come with those milestones. The data access uses Spring Data JPA, as in M2. `Subscription` is a JPA entity. Hibernate Spatial maps `center` to a JTS `Point`.
 
 ## Matching
 `SubscriptionMatcher.findMatches(alertId)` gives the subscriptions that match a saved alert. M4 uses it to write `delivery` rows. M3 does not write them.
 
-1. `SubscriptionRepository.findCandidates` is a coarse SQL filter. It checks enabled, alert type, source, start time, and severity. It checks the radius with 1 % extra distance (PostGIS uses the spheroid, Java uses a sphere).
+1. `SubscriptionRepository.findCandidates` is a coarse SQL filter (native query, because it uses `ST_DWithin`). It has two forms: one for an alert with a point and one for an alert without a point. So no query parameter is null. It checks enabled, alert type, source, start time, and severity. It checks the radius with 1 % extra distance (PostGIS uses the spheroid, Java uses a sphere).
 2. `MatchRules` makes the final decision in Java. All rules must be true.
 
 | Rule | Decision |
