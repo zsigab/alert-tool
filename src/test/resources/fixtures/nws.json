@@ -1,0 +1,317 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.869715e009de2a94b1fdc55f605ce48fc3e663ae.004.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.869715e009de2a94b1fdc55f605ce48fc3e663ae.004.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.869715e009de2a94b1fdc55f605ce48fc3e663ae.004.1",
+    "areaDesc": "Waters from Point Pinos to Point Piedras Blancas 10-60 NM",
+    "geocode": {
+     "SAME": [
+      "057576"
+     ],
+     "UGC": [
+      "PZZ576"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ576"
+    ],
+    "references": [],
+    "sent": "2026-11-29T02:14:00-08:00",
+    "effective": "2026-11-29T02:14:00-08:00",
+    "onset": "2026-11-29T09:00:00-08:00",
+    "expires": "2026-11-29T10:15:00-08:00",
+    "ends": "2026-12-01T04:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Small Craft Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS San Francisco CA",
+    "headline": "Small Craft Advisory issued November 29 at 2:14AM PST until December 1 at 4:00AM PST by NWS San Francisco CA",
+    "description": "* WHAT...Southwest winds 10 to 20 kt with occasional gusts up to\n30 kt and seas 7 to 12 ft expected.\n\n* WHERE...Waters from Point Pinos to Point Piedras Blancas 10-\n60 NM.\n\n* WHEN...From 9 AM this morning to 4 AM PST Tuesday.\n\n* IMPACTS...Conditions will be hazardous to small craft.",
+    "instruction": "Inexperienced mariners, especially those operating smaller\nvessels, should avoid navigating in hazardous conditions.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWMTR"
+     ],
+     "WMOidentifier": [
+      "WHUS76 KMTR 291014"
+     ],
+     "NWSheadline": [
+      "SMALL CRAFT ADVISORY IN EFFECT FROM 9 AM THIS MORNING TO 4 AM PST TUESDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXB.KMTR.SC.Y.0144.261129T1700Z-261201T1200Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-01T04:00:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SCY"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0d81022293b74c2ccef97771f82699109ae3bacc.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -92.4,
+       31.44
+      ],
+      [
+       -92.43,
+       31.47
+      ],
+      [
+       -92.01,
+       31.83
+      ],
+      [
+       -92.01,
+       31.33
+      ],
+      [
+       -92.03,
+       31.34
+      ],
+      [
+       -92.08,
+       31.32
+      ],
+      [
+       -92.09,
+       31.34
+      ],
+      [
+       -92.07,
+       31.34
+      ],
+      [
+       -92.08,
+       31.37
+      ],
+      [
+       -92.15,
+       31.41
+      ],
+      [
+       -92.16,
+       31.47
+      ],
+      [
+       -92.19,
+       31.47
+      ],
+      [
+       -92.2,
+       31.48
+      ],
+      [
+       -92.4,
+       31.44
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.0d81022293b74c2ccef97771f82699109ae3bacc.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.0d81022293b74c2ccef97771f82699109ae3bacc.001.1",
+    "areaDesc": "Grant; La Salle",
+    "geocode": {
+     "SAME": [
+      "022043",
+      "022059"
+     ],
+     "UGC": [
+      "LAZ020",
+      "LAZ022"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/LAZ020",
+     "https://api.weather.gov/zones/forecast/LAZ022"
+    ],
+    "references": [],
+    "sent": "2026-11-29T04:07:00-06:00",
+    "effective": "2026-11-29T04:07:00-06:00",
+    "onset": "2026-11-29T04:07:00-06:00",
+    "expires": "2026-11-29T04:45:00-06:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Shreveport LA",
+    "headline": "Special Weather Statement issued November 29 at 4:07AM CST by NWS Shreveport LA",
+    "description": "At 407 AM CST, Doppler radar was tracking a shower 11 miles south of\nJena, moving northeast at 50 mph.\n\nHAZARD...Wind gusts up to 40 mph.\n\nSOURCE...Radar indicated.\n\nIMPACT...Gusty winds could knock down tree limbs and blow around\nunsecured objects.\n\nLocations impacted include...\nJena, Midway, Nebo, Catahoula Lake, Rogers and Fishville.",
+    "instruction": "Monitor the weather situation closely and be alert for threatening\nweather conditions.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSSHV"
+     ],
+     "WMOidentifier": [
+      "WWUS84 KSHV 291007"
+     ],
+     "NWSheadline": [
+      "A SHOWER WILL IMPACT SOUTHERN LA SALLE AND SOUTHEASTERN GRANT PARISHES UNTIL 445 AM CST"
+     ],
+     "eventMotionDescription": [
+      "2026-11-29T10:06:00-00:00...storm...229DEG...43KT...31.54,-92.06"
+     ],
+     "maxWindGust": [
+      "40 MPH"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.35813c61131eacd81aa7df0e433380befff90caa.001.2",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.35813c61131eacd81aa7df0e433380befff90caa.001.2",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.35813c61131eacd81aa7df0e433380befff90caa.001.2",
+    "areaDesc": "Coastal waters from Florence to Cape Blanco OR out 10 nm; Waters from Florence to Cape Blanco OR from 10 to 60 nm",
+    "geocode": {
+     "SAME": [
+      "057350",
+      "057370"
+     ],
+     "UGC": [
+      "PZZ350",
+      "PZZ370"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/PZZ350",
+     "https://api.weather.gov/zones/forecast/PZZ370"
+    ],
+    "references": [],
+    "sent": "2026-11-29T01:57:00-08:00",
+    "effective": "2026-11-29T01:57:00-08:00",
+    "onset": "2026-11-29T22:00:00-08:00",
+    "expires": "2026-11-29T15:00:00-08:00",
+    "ends": "2026-11-30T10:00:00-08:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Severe",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Storm Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Medford OR",
+    "headline": "Storm Warning issued November 29 at 1:57AM PST until November 30 at 10:00AM PST by NWS Medford OR",
+    "description": "* WHAT...South gales 25 to 35 kt with gusts up to 45 kt becoming\nstorm force 30 to 40 kt with gusts up to 60 kt. For the\nHazardous Seas Warning, very steep and hazardous seas 17 to 19\nft at 15 seconds expected.\n\n* WHERE...Gales will cover all areas. Storm force winds will cover\nthe waters 3nm to 30 nm from shore south of Florence and north\nof Cape Blanco. Hazardous seas will also cover all areas.\n\n* WHEN...For the Gale Warning, until 10 PM PST this evening. For\nthe Storm Warning, from 10 PM this evening to 10 AM PST\nMonday. For the Hazardous Seas Warning, from 10 AM to 4 PM PST\nMonday.\n\n* IMPACTS...Very strong winds and very steep seas could capsize\nor damage vessels. Visibilities will be significantly reduced.",
+    "instruction": "Mariners should remain in port, alter course, and/or secure the\nvessel for very strong winds and very steep and hazardous seas.",
+    "response": "Avoid",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "MWWMFR"
+     ],
+     "WMOidentifier": [
+      "WHUS76 KMFR 290957"
+     ],
+     "NWSheadline": [
+      "GALE WARNING NOW IN EFFECT UNTIL 10 PM PST THIS EVENING... ...STORM WARNING IN EFFECT FROM 10 PM THIS EVENING TO 10 AM PST MONDAY... ...HAZARDOUS SEAS WARNING NOW IN EFFECT FROM 10 AM TO 4 PM PST MONDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.NEW.KMFR.SR.W.0006.261130T0600Z-261130T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-11-30T10:00:00-08:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "SRW"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories",
+ "updated": "2026-11-29T10:21:42+00:00"
+}

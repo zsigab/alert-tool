@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:npr="https://www.npr.org/rss/" xmlns:nprml="https://api.npr.org/nprml" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>NPR Topics: World</title>
+    <link>https://www.npr.org/templates/story/story.php?storyId=1004</link>
+    <description>International news, global reporting and analysis from NPR. Plus dispatches from NPR’s State of the World podcast.</description>
+    <language>en</language>
+    <copyright>Copyright 2024 NPR - For Personal Use Only</copyright>
+    <generator>Story API Shim 1.2.24</generator>
+    <lastBuildDate>Sun, 29 Nov 2026 05:23:41 -0500</lastBuildDate>
+    <image>
+      <url>https://media.npr.org/images/podcasts/primary/npr_generic_image_300.jpg?s=200</url>
+      <title>NPR Topics: World</title>
+      <link>https://www.npr.org/sections/world/</link>
+    </image>
+    <item>
+      <title>Spaniards vote in contentious election that could see far-right gains</title>
+      <description>Embattled left-wing Prime Minister Pedro Sánchez is fighting for his political survival.</description>
+      <pubDate>Sun, 29 Nov 2026 04:38:16 -0500</pubDate>
+      <link>https://www.npr.org/2026/11/29/nx-s1-6054116/spain-vote-election-far-right-gains-sanchez</link>
+      <guid>https://www.npr.org/2026/11/29/nx-s1-6054116/spain-vote-election-far-right-gains-sanchez</guid>
+      <content:encoded><![CDATA[<img src='https://npr.brightspotcdn.com/dims3/default/strip/false/crop/4756x3171+0+0/resize/4756x3171!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F52%2Fe5%2Fea5e4cc141889c2aa69e0a55f084%2Fap26333312366438.jpg' alt='Spain's incumbent Prime Minister Pedro Sanchez votes in Spain's general election at a polling station in Madrid, Spain, Sunday, Nov. 29, 2026.'/><p>Embattled left-wing Prime Minister Pedro Sánchez is fighting for his political survival.</p><p>(Image credit: Francisco Seco)</p><img src='https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6054116' />]]></content:encoded>
+      <dc:creator>Miguel Macias</dc:creator>
+    </item>
+    <item>
+      <title>Why Spain&apos;s upcoming election matters to the world</title>
+      <description>Spaniards go to the polls on Sunday in one of most contested – and polarized – elections in recent memory.</description>
+      <pubDate>Sat, 28 Nov 2026 17:31:17 -0500</pubDate>
+      <link>https://www.npr.org/2026/11/28/nx-s1-6053057-e1/why-spains-upcoming-election-matters-to-the-world</link>
+      <guid>https://www.npr.org/2026/11/28/nx-s1-6053057-e1/why-spains-upcoming-election-matters-to-the-world</guid>
+      <content:encoded><![CDATA[<p>Spaniards go to the polls on Sunday in one of most contested – and polarized – elections in recent memory.</p><img src='https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6053057-e1' />]]></content:encoded>
+      <dc:creator>Miguel Macias</dc:creator>
+    </item>
+    <item>
+      <title>Taiwan&apos;s local elections could have big impact on geopolitics across the region</title>
+      <description>While bread-and-butter issues dominated Taiwan&apos;s mid-term elections, the results will test the disputed island&apos;s political landscape ahead of its crucial presidential race in 2028.</description>
+      <pubDate>Sat, 28 Nov 2026 17:24:42 -0500</pubDate>
+      <link>https://www.npr.org/2026/11/28/nx-s1-6055631/taiwans-local-elections-could-have-big-impact-on-geopolitics-across-the-region</link>
+      <guid>https://www.npr.org/2026/11/28/nx-s1-6055631/taiwans-local-elections-could-have-big-impact-on-geopolitics-across-the-region</guid>
+      <content:encoded><![CDATA[<p>While bread-and-butter issues dominated Taiwan's mid-term elections, the results will test the disputed island's political landscape ahead of its crucial presidential race in 2028.</p><img src='https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6055631' />]]></content:encoded>
+      <dc:creator>Jan Camenzind Broomby</dc:creator>
+    </item>
+    <item>
+      <title>An explosion at a school in eastern Afghanistan kills 10, wounds 110</title>
+      <description>Local officials said the blast appeared to have originated in a neighboring depot for mining explosives.</description>
+      <pubDate>Sat, 28 Nov 2026 06:32:37 -0500</pubDate>
+      <link>https://www.npr.org/2026/11/28/nx-s1-6056284/explosion-school-eastern-afghanistan</link>
+      <guid>https://www.npr.org/2026/11/28/nx-s1-6056284/explosion-school-eastern-afghanistan</guid>
+      <content:encoded><![CDATA[<img src='https://npr.brightspotcdn.com/dims3/default/strip/false/crop/6000x4000+0+0/resize/6000x4000!/quality/85/format/webp/?url=https%3A%2F%2Fnpr-production-npr.s3.us-east-1.amazonaws.com%2Fbrightspot%2F09%2Fc6%2F4beced57455cb8ff17967d24abb2%2Fap26332491052304.jpg' alt='People look at a pile of schoolbags, books and shoes in a classroom after an explosion at a middle school on the outskirts of Asadabad, the capital of Afghanistan's eastern Kunar province, on Saturday.'/><p>Local officials said the blast appeared to have originated in a neighboring depot for mining explosives.</p><p>(Image credit: Shafiullah Kakar)</p><img src='https://media.npr.org/include/images/tracking/npr-rss-pixel.png?story=nx-s1-6056284' />]]></content:encoded>
+      <dc:creator>The Associated Press</dc:creator>
+    </item>
+  </channel>
+</rss>

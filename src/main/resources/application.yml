@@ -17,3 +17,13 @@ management:
     health:
       probes:
         enabled: true
+
+alerttool:
+  ingest:
+    # Set to false to stop the poll job (for example in tests).
+    enabled: ${ALERTTOOL_INGEST_ENABLED:true}
+    # How often the job looks for due sources.
+    tick: PT30S
+    user-agent: alert-tool/@project.version@
+    # Largest body of a source answer, in bytes. A larger body gives an error status.
+    max-body-bytes: 5242880

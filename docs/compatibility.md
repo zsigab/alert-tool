@@ -6,7 +6,7 @@ Date of check: 2026-11-29. Source: Maven Central metadata.
 |---|---|---|
 | Spring Boot | 4.2.0 | Uses Spring Framework 7 and Jackson 3. Java 21. |
 | Testcontainers | 2.x (managed by Spring Boot 4.2.0) | Do not set a version. Spring Boot 4 needs the 2.x artifact names (`testcontainers-postgresql`). Used in M1 by `PostgisMigrationTest` with `@ServiceConnection`. |
-| Rome | 2.1.0 | Rome has no Jackson dependency. It uses JDOM. No conflict with Jackson 3. Spring Boot does not manage it, so the pom sets `rome.version`. Add the dependency in M2. M2 must run a parser test to confirm. |
+| Rome | 2.1.0 | Rome has no Jackson dependency. It uses JDOM. No conflict with Jackson 3. Spring Boot does not manage it, so the pom sets `rome.version`. M2 added the dependency. The parser tests (`RssFetcherTest`, `GdacsFetcherTest`) confirm that Rome 2.1.0 works with Spring Boot 4.2.0. JSON sources use Jackson 3 (`tools.jackson`). |
 | frontend-maven-plugin | 2.0.2 (latest 2.x) | A Maven plugin. It does not depend on Spring or Jackson. Add in M6. |
 | Flyway | managed by Spring Boot | Needs `spring-boot-starter-flyway` and `flyway-database-postgresql` in Spring Boot 4. |
 
