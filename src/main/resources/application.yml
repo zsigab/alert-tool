@@ -1,6 +1,17 @@
 spring:
   application:
     name: alert-tool
+  task:
+    scheduling:
+      # One thread for each job (ingest and delivery). A slow send cannot stop the ingest job.
+      pool:
+        size: 2
+  mail:
+    properties:
+      # Time limits in ms. Without them, a hung SMTP server blocks the send job for ever.
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 15000
+      mail.smtp.writetimeout: 15000
   datasource:
     url: ${ALERTTOOL_DB_URL:jdbc:postgresql://localhost:5432/alerttool}
     username: ${ALERTTOOL_DB_USER:alerttool}
@@ -32,3 +43,21 @@ alerttool:
     user-agent: alert-tool/@project.version@
     # Largest body of a source answer, in bytes. A larger body gives an error status.
     max-body-bytes: 5242880
+  encryption:
+    # Key for AES-GCM encryption of stored secrets: 32 random bytes in Base64. The app does not start without it.
+    key: ${ALERTTOOL_ENCRYPTION_KEY:}
+  notification:
+    # Set to false to stop the send job (for example in tests).
+    enabled: ${ALERTTOOL_NOTIFICATION_ENABLED:true}
+    # How often the job looks for due deliveries.
+    tick: PT1S
+    batch-size: 50
+    # Wait after the first failed try. The wait doubles after each try.
+    backoff-initial: PT1S
+    # Maximum number of tries for one delivery. Then the status is FAILED.
+    max-attempts: 5
+    email:
+      from: ${ALERTTOOL_MAIL_FROM:alert-tool@localhost}
+    slack:
+      # A webhook URL must start with this text.
+      allowed-url-prefix: https://hooks.slack.com/

@@ -69,18 +69,18 @@ Notes:
 ## Architecture
 One Maven module, base package `com.zsigab.alerttool`. Packages are by type (layer), not by feature. Inside `service`, a subpackage holds one area.
 - `config` — Spring configuration (`SchedulingConfig`; later the security configuration).
-- `model` — JPA entities and their enums: `Source`, `Alert`, `Subscription`, `Severity`, `SourceKind`, `LocationMode`. Later `AppUser`, `Channel`, `Delivery`.
-- `repository` — Spring Data JPA repositories: `SourceRepository`, `AlertRepository`, `SubscriptionRepository`.
+- `model` — JPA entities and their enums: `Source`, `Alert`, `Subscription`, `Channel`, `Delivery`, `Severity`, `SourceKind`, `LocationMode`, `ChannelType`, `DeliveryStatus`. Later `AppUser`.
+- `repository` — Spring Data JPA repositories: `SourceRepository`, `AlertRepository`, `SubscriptionRepository`, `ChannelRepository`, `DeliveryRepository`.
 - `controller` — REST controllers. `AlertTypeController`: `GET /api/alert-types` returns types and capabilities for the UI. Later the user and admin endpoints.
 - `service` — `AlertBus` (in-process Spring events now), `SpringEventAlertBus`, the event `AlertStored`.
 - `service.alerttype` — `AlertTypeDefinition` interface (`key()`, `displayName()`, `capabilities()` = location / severity / keywords / user URL). One Spring bean per type: `NaturalDisasterType`, `MarketType`, `NewsType`, `CustomRssType`. New type = new bean + its sources.
 - `service.ingest` — `IngestService` (fetch, store new alerts, publish), `IngestScheduler` (polls due sources).
 - `service.ingest.fetcher` — `SourceFetcher` interface with `RssFetcher` (Rome), `GdacsFetcher`, `UsgsFetcher`, `NwsFetcher`. `FeedHttpClient`. A fetcher makes new `Alert` entities. The ingest service sets the source and saves them.
 - `service.subscription` — `SubscriptionMatcher` (SQL prefilter on type, source, severity, location; keywords in Java), `MatchRules`.
-- `service.notification` — `NotificationSender` SPI (`channelType()`, `send(channel, alert)`), `EmailSender`, `SlackWebhookSender`, `DeliveryDispatcher` (scheduler, retry/backoff). Discord/push later = new sender + enum value.
+- `service.notification` — `NotificationSender` SPI (`channelType()`, `send(channel, alert)`), `EmailSender`, `SlackWebhookSender`, `DeliveryPlanner` (writes the `delivery` rows), `DeliveryDispatcher` (sends, retry/backoff), `DeliveryScheduler`, `ChannelService` (checks and saves channels), `AesGcmCipher` (encrypts channel targets), `BackoffPolicy`. Discord/push later = new sender + enum value.
 - `service.user` / `config` (security) — Spring Security, local login, registration, roles `USER`/`ADMIN`, admin bootstrap from env, OIDC stub (`spring-boot-starter-oauth2-client`, config in profile `oidc`, `OidcUserService` that maps to `app_user`; disabled by default).
 - `controller` (admin) — admin REST endpoints.
-- `model.converter` — JPA `AttributeConverter` for encrypted columns.
+- `model.converter` — JPA `AttributeConverter` for encrypted columns (`EncryptedStringConverter`).
 - `frontend/` — React + Vite + TypeScript, built by `frontend-maven-plugin` into `static/`.
 
 Flow: poll source → normalize → store alert → publish on `AlertBus` → matcher writes `delivery` rows (`PENDING`) → dispatcher sends → `SENT` / retry / `FAILED`.

@@ -42,6 +42,11 @@
       <artifactId>hibernate-spatial</artifactId>
     </dependency>
     <dependency>
+      <!-- Sends the email alerts. -->
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-flyway</artifactId>
     </dependency>
@@ -83,6 +88,20 @@
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers-postgresql</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <!-- Fake HTTP server for the Slack and feed tests. Spring Boot does not manage this version. -->
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <version>3.13.1</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <!-- Fake SMTP server for the email tests. Spring Boot does not manage this version. -->
+      <groupId>com.icegreen</groupId>
+      <artifactId>greenmail-junit5</artifactId>
+      <version>2.1.4</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

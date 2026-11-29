@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.zsigab.alerttool.repository.AlertRepository;
+import com.zsigab.alerttool.repository.ChannelRepository;
+import com.zsigab.alerttool.repository.DeliveryRepository;
 import com.zsigab.alerttool.repository.SourceRepository;
 import com.zsigab.alerttool.repository.SubscriptionRepository;
 import org.junit.jupiter.api.Test;
@@ -33,6 +35,10 @@ class HealthEndpointTest {
     private AlertRepository alerts;
     @MockitoBean
     private SubscriptionRepository subscriptions;
+    @MockitoBean
+    private ChannelRepository channels;
+    @MockitoBean
+    private DeliveryRepository deliveries;
 
     @Autowired
     private MockMvc mockMvc;
