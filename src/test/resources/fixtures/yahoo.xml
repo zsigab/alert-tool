@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<rss version="2.0">
+    <channel>
+        <copyright>Copyright (c) 2026 Yahoo Inc. All rights reserved.</copyright>
+        <description>Latest Financial News for ^GSPC</description>
+        <image>
+            <height>45</height>
+            <link>http://finance.yahoo.com/q/h?s=^GSPC</link>
+            <title>Yahoo! Finance: ^GSPC News</title>
+            <url>https://s.yimg.com/rz/stage/p/yahoo_finance_en-US_h_p_finance_2.png</url>
+            <width>144</width>
+        </image>
+        <item>
+            <description>The S&amp;P 500 recently reached a valuation not seen since the dot-com era, but Wall Street remains optimistic about 2027.</description>
+            <guid isPermaLink="false">1eb8d651-0ddb-3784-b3c6-aa21b3489ad2</guid>
+            <link>https://www.fool.com/investing/2026/11/29/stock-market-2nd-time-145-years-what-happens-next/?.tsrc=rss</link>
+            <pubDate>Sun, 29 Nov 2026 10:08:01 +0000</pubDate>
+            <title>The Stock Market Is Doing Something for Only the 2nd Time in 145 Years, and History Says It's Clear What Happens Next</title>
+        </item>
+        <item>
+            <description>The major benchmarks have slipped into correction territory.</description>
+            <guid isPermaLink="false">fc6aefeb-6381-38ab-9371-f76e4a805771</guid>
+            <link>https://www.fool.com/investing/2026/11/29/stock-market-correction-history-says-investors-who-make-this-1-decision-will-win/?.tsrc=rss</link>
+            <pubDate>Sun, 29 Nov 2026 09:22:02 +0000</pubDate>
+            <title>Stock Market Correction: History Says Investors Who Make This 1 Decision Will Win.</title>
+        </item>
+        <item>
+            <description>During an interview with CNBC, Woods said he believes the recent gains look more like an oversold bounce than the start of a sustained recovery.</description>
+            <guid isPermaLink="false">e3f86b3a-e1c7-3fd4-bcbb-60b9f58b461a</guid>
+            <link>https://stocktwits.com/news-articles/markets/equity/stock-market-rally-may-not-last-jay-woods-sp500-retest-7000/cNR5GCAR9n0?.tsrc=rss</link>
+            <pubDate>Sun, 29 Nov 2026 08:18:54 +0000</pubDate>
+            <title>Stock Market Rally May Not Last, Warns Wall Street Strategist, Sees S&amp;P 500 Retesting 7,000 — ‘I Don’t Think We’re Out Of The Woods’</title>
+        </item>
+        <item>
+            <description>Buffett wrote it a few months after the 1987 crash, and it shows index fund investors what a falling price is good for.</description>
+            <guid isPermaLink="false">bab1eace-bd8a-3320-bd41-5b7f67dbed90</guid>
+            <link>https://www.fool.com/investing/2026/11/28/warren-buffett-said-mr-market-is-there-to-serve-you-not-to-guide-you-it-s-the-best-rule-i-know-for-a-stock-market-correction/?.tsrc=rss</link>
+            <pubDate>Sun, 29 Nov 2026 04:43:01 +0000</pubDate>
+            <title>Warren Buffett Said "Mr. Market Is There to Serve You, Not to Guide You." It's the Best Rule I Know for a Stock Market Correction.</title>
+        </item>
+        <language>en-US</language>
+        <lastBuildDate>Sun, 29 Nov 2026 10:24:36 +0000</lastBuildDate>
+        <link>http://finance.yahoo.com/q/h?s=^GSPC</link>
+        <title>Yahoo! Finance: ^GSPC News</title>
+    </channel>
+</rss>

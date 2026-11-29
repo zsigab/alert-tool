@@ -49,4 +49,4 @@
 - BYOK private sources for news portals
 - Actual horizontal scaling with ShedLock (so that app instances don't poll the same service)
 - Deduplication of natural disasters from multiple sources
-- 
+- H2 database for local runs, Testcontainers and the full docker stack is fine for now. I like H2 though for quick debugging.
