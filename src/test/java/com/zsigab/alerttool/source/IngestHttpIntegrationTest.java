@@ -107,7 +107,7 @@ class IngestHttpIntegrationTest {
 
         assertThat(created).isPositive();
         assertThat(userAgents).hasSize(1);
-        assertThat(userAgents.get(0)).startsWith("alert-tool/").doesNotContain("zsiga", "@");
+        assertThat(userAgents.get(0)).startsWith("alert-tool/").doesNotContain(System.getProperty("user.name"), "@");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM alert WHERE source_id = ?", Integer.class, usgs.id()))
             .isEqualTo(created);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM alert WHERE source_id = ? AND location IS NOT NULL",
