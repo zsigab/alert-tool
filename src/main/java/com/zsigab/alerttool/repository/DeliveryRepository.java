@@ -33,4 +33,13 @@ public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
 
     /** The deliveries with the status, newest first. The admin dashboard uses it for failed deliveries. */
     List<Delivery> findByStatusOrderByIdDesc(DeliveryStatus status, Pageable page);
+
+    /** Deletes the deliveries of the alerts that the app fetched before the time. Gives the number of deleted rows. */
+    @Modifying
+    @Transactional
+    @Query(nativeQuery = true, value = """
+        DELETE FROM delivery
+        WHERE alert_id IN (SELECT id FROM alert WHERE fetched_at < :cutoff)
+        """)
+    int deleteByAlertFetchedBefore(@Param("cutoff") Instant cutoff);
 }

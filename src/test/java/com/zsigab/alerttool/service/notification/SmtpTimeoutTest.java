@@ -18,7 +18,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 class SmtpTimeoutTest {
 
     @Test
-    void applicationSettingsHaveTheSmtpTimeoutsAndTwoSchedulerThreads() {
+    void applicationSettingsHaveTheSmtpTimeoutsAndThreeSchedulerThreads() {
         YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
         yaml.setResources(new ClassPathResource("application.yml"));
         Properties props = yaml.getObject();
@@ -27,7 +27,7 @@ class SmtpTimeoutTest {
         assertThat(props.getProperty("spring.mail.properties.mail.smtp.connectiontimeout")).isEqualTo("10000");
         assertThat(props.getProperty("spring.mail.properties.mail.smtp.timeout")).isEqualTo("15000");
         assertThat(props.getProperty("spring.mail.properties.mail.smtp.writetimeout")).isEqualTo("15000");
-        assertThat(props.getProperty("spring.task.scheduling.pool.size")).isEqualTo("2");
+        assertThat(props.getProperty("spring.task.scheduling.pool.size")).isEqualTo("3");
     }
 
     @Test

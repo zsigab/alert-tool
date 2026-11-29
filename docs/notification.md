@@ -32,7 +32,7 @@ A sender throws `NotificationException(message, retryable)`. A delivery that is 
 ## Time limits and threads
 - SMTP: `spring.mail.properties.mail.smtp.connectiontimeout` (10000 ms), `...smtp.timeout` (15000 ms, read) and `...smtp.writetimeout` (15000 ms). Without them, Jakarta Mail waits for ever.
 - Slack: 10 s connect time and 15 s read time.
-- `spring.task.scheduling.pool.size` is 2. The ingest job and the delivery job each have a thread, so a slow send cannot stop the ingest.
+- `spring.task.scheduling.pool.size` is 3. The ingest job, the delivery job and the retention job each have a thread, so a slow send cannot stop the ingest.
 
 ## Senders
 `NotificationSender` has `channelType()` and `send(channel, alert)`. A new channel kind needs a new enum value in `ChannelType`, a new sender bean and a new check in `ChannelService`.

@@ -3,9 +3,9 @@ spring:
     name: alert-tool
   task:
     scheduling:
-      # One thread for each job (ingest and delivery). A slow send cannot stop the ingest job.
+      # One thread for each job (ingest, delivery and retention). A slow send cannot stop the ingest job.
       pool:
-        size: 2
+        size: 3
   mail:
     properties:
       # Time limits in ms. Without them, a hung SMTP server blocks the send job for ever.
@@ -54,6 +54,13 @@ alerttool:
     # role ADMIN and this password. If both values are empty, there is no admin.
     email: ${ALERTTOOL_ADMIN_EMAIL:}
     password: ${ALERTTOOL_ADMIN_PASSWORD:}
+  retention:
+    # Set to false to stop the purge job (for example in tests).
+    enabled: ${ALERTTOOL_RETENTION_ENABLED:true}
+    # The job deletes alerts (and their deliveries) that the app fetched more than this number of days ago.
+    days: ${ALERTTOOL_RETENTION_DAYS:30}
+    # How often the job runs.
+    interval: PT6H
   limits:
     # Maximum number of channels and of subscriptions for one user.
     max-channels: 10
