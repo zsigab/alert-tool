@@ -82,6 +82,7 @@ export function AdminPage() {
         <h2>Sources</h2>
         {sources.error && <p className="error">{sources.error}</p>}
         {action.error && <p className="error">{action.error}</p>}
+        <div className="table-scroll">
         <table>
           <thead>
             <tr><th>Type</th><th>Name / URL</th><th>Owner</th><th>Interval</th><th>Last poll</th><th>Status</th><th>Enabled</th></tr>
@@ -103,6 +104,7 @@ export function AdminPage() {
             ))}
           </tbody>
         </table>
+        </div>
       </section>
 
       <section>
