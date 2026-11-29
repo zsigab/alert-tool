@@ -12,4 +12,6 @@
 - Milestone 3 started and finished.
 - Realized while reviewing M2 that I didn't instruct Claude enough with how I want the packages structured and to use Hibernate. Amending this, asked for a refactor.
 - Refactor and review M2/M3 now in one go before proceeding with M4.
-- Starting M4
+- Started M4 and M5 while reviewing previous steps
+- Claude found some race-conditions, where a user could delete subscriptions, while another could add one. For the MVP scope we won't worry about these.
+- 
